@@ -22,6 +22,9 @@ public:
     DynamicArray(int n);
     ~DynamicArray();
     DynamicArray(const DynamicArray& other);
+    DynamicArray& operator=(const DynamicArray& other);
+    DynamicArray(DynamicArray&& other) noexcept;
+    DynamicArray& operator=(DynamicArray&& other) noexcept;
     void print();
     bool set(int index, T value);
     T get(int index) const;

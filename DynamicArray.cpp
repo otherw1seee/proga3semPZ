@@ -35,6 +35,52 @@ DynamicArray<T>::DynamicArray(const DynamicArray<T> &other){
 }
 
 template <typename T>
+DynamicArray<T>& DynamicArray<T>::operator=(const DynamicArray<T>& other) {
+    if (this == &other) {
+        return *this;
+    }
+
+    T* newData = new T[other.size];
+
+    for (int i = 0; i < other.size; i++) {
+        newData[i] = other.data[i];
+    }
+
+    delete[] data;
+
+    data = newData;
+    size = other.size;
+
+    return *this;
+}
+
+template <typename T>
+DynamicArray<T>::DynamicArray(DynamicArray<T>&& other) noexcept {
+    data = other.data;
+    size = other.size;
+
+    other.data = nullptr;
+    other.size = 0;
+}
+
+template <typename T>
+DynamicArray<T>& DynamicArray<T>::operator=(DynamicArray<T>&& other) noexcept {
+    if (this == &other) {
+        return *this;
+    }
+
+    delete[] data;
+
+    data = other.data;
+    size = other.size;
+
+    other.data = nullptr;
+    other.size = 0;
+
+    return *this;
+}
+
+template <typename T>
 void DynamicArray<T>::print(){
     for(int i=0; i<size; i++){
         std::cout << data[i] << ' ';

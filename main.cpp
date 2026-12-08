@@ -6,6 +6,11 @@
 #include <typeinfo>
 #include <limits>
 #undef max
+#include <utility>
+
+void printArray(DynamicArray<int> arr) {
+    std::cout << "Array inside function: " << arr << "\n";
+}
 
 DynamicArray<int> vvodIntArray() {
     int size;
@@ -125,8 +130,31 @@ int main() {
         std::cout << error.what() << "\n";
     }
 
-    std::cout << "\nFirst array: " << arr1 << "\n";
+    std::cout << "\n";
+    
+    std::cout << "COPY CONSTRUCTOR AND MOVE CONSTRUCTOR\n";
 
+    DynamicArray<int> arr4(3);
+
+    arr4[0] = 10;
+    arr4[1] = 20;
+    arr4[2] = 30;
+
+    std::cout << "Original array: " << arr4 << "\n";
+
+    std::cout << "COPYING ARRAY\n";
+    printArray(arr4);
+
+    std::cout << "Original array after copying: " << arr4 << "\n";
+
+    std::cout << "\n";
+    std::cout << "MOVING ARRAY\n";
+
+    printArray(std::move(arr4));
+
+    std::cout << "Original array size after moving: " << arr4.getSize() << "\n";
+
+    std::cout << "\nFirst array: " << arr1 << "\n";
     std::cout << "\nPress Enter to exit...";
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::cin.get();
