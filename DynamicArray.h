@@ -9,6 +9,16 @@ private:
     T* data;
     int size;
 public:
+    class ElementProxy {
+    private:
+        DynamicArray<T>* arr;
+        int index;
+    public:
+        ElementProxy(DynamicArray<T>* arr, int index);
+        operator T() const;
+        ElementProxy& operator=(T value);
+    };
+
     DynamicArray(int n);
     ~DynamicArray();
     DynamicArray(const DynamicArray& other);
@@ -19,6 +29,22 @@ public:
     void add(const DynamicArray& other);
     void subtract(const DynamicArray& other);
     int getSize() const;
+
+    ElementProxy operator[](int index);
+    const T& operator[](int index) const;
+
+    bool operator==(const DynamicArray& other) const;
+    bool operator!=(const DynamicArray& other) const;
+
+    DynamicArray& operator+=(const DynamicArray& other);
+    DynamicArray& operator-=(const DynamicArray& other);
+    DynamicArray& operator+=(T value);
+    DynamicArray& operator-=(T value);
+
+    T* begin();
+    T* end();
+    const T* begin() const;
+    const T* end() const;
 };
 
 template <typename T>

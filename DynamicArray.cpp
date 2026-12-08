@@ -148,6 +148,160 @@ double distance(const DynamicArray<T>& a, const DynamicArray<T>& b) {
     }
 }
 
+
+template <typename T>
+DynamicArray<T>::ElementProxy::ElementProxy(DynamicArray<T>* arr, int index) {
+    this->arr = arr;
+    this->index = index;
+}
+
+template <typename T>
+DynamicArray<T>::ElementProxy::operator T() const {
+    return arr->get(index);
+}
+
+template <typename T>
+typename DynamicArray<T>::ElementProxy& DynamicArray<T>::ElementProxy::operator=(T value) {
+    arr->set(index, value);
+    return *this;
+}
+
+template <typename T>
+typename DynamicArray<T>::ElementProxy DynamicArray<T>::operator[](int index) {
+    if (index < 0 || index >= size) {
+        throw std::out_of_range("Index out of range");
+    }
+    return ElementProxy(this, index);
+}
+
+template <typename T>
+const T& DynamicArray<T>::operator[](int index) const {
+    if (index < 0 || index >= size) {
+        throw std::out_of_range("Index out of range");
+    }
+    return data[index];
+}
+
+template <typename T>
+bool DynamicArray<T>::operator==(const DynamicArray<T>& other) const {
+    if (size != other.size) {
+        return false;
+    }
+
+    for (int i = 0; i < size; i++) {
+        if (data[i] != other.data[i]) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+template <typename T>
+bool DynamicArray<T>::operator!=(const DynamicArray<T>& other) const {
+    return !(*this == other);
+}
+
+
+template <typename T>
+DynamicArray<T>& DynamicArray<T>::operator+=(const DynamicArray<T>& other) {
+    for (int i = 0; i < size; i++) {
+        T value = T{};
+
+        if (i < other.size) {
+            value = other.data[i];
+        }
+
+        if constexpr (std::is_integral_v<T>) {
+            set(i, data[i] + value);
+        }
+        else {
+            data[i] += value;
+        }
+    }
+
+    return *this;
+}
+
+template <typename T>
+DynamicArray<T>& DynamicArray<T>::operator-=(const DynamicArray<T>& other) {
+    for (int i = 0; i < size; i++) {
+        T value = T{};
+
+        if (i < other.size) {
+            value = other.data[i];
+        }
+
+        if constexpr (std::is_arithmetic_v<T>) {
+            if constexpr (std::is_integral_v<T>) {
+                set(i, data[i] - value);
+            }
+            else {
+                data[i] -= value;
+            }
+        }
+        else {
+            throw std::bad_typeid();
+        }
+    }
+
+    return *this;
+}
+
+template <typename T>
+DynamicArray<T>& DynamicArray<T>::operator+=(T value) {
+    for (int i = 0; i < size; i++) {
+        if constexpr (std::is_integral_v<T>) {
+            set(i, data[i] + value);
+        }
+        else {
+            data[i] += value;
+        }
+    }
+
+    return *this;
+}
+
+template <typename T>
+DynamicArray<T>& DynamicArray<T>::operator-=(T value) {
+    for (int i = 0; i < size; i++) {
+        if constexpr (std::is_arithmetic_v<T>) {
+            if constexpr (std::is_integral_v<T>) {
+                set(i, data[i] - value);
+            }
+            else {
+                data[i] -= value;
+            }
+        }
+        else {
+            throw std::bad_typeid();
+        }
+    }
+
+    return *this;
+}
+
+
+template <typename T>
+T* DynamicArray<T>::begin() {
+    return data;
+}
+
+template <typename T>
+T* DynamicArray<T>::end() {
+    return data + size;
+}
+
+template <typename T>
+const T* DynamicArray<T>::begin() const {
+    return data;
+}
+
+template <typename T>
+const T* DynamicArray<T>::end() const {
+    return data + size;
+}
+
 template class DynamicArray<int>;
 template class DynamicArray<std::string>;
 
