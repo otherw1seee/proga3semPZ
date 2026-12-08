@@ -1,63 +1,79 @@
 #include "DynamicArray.h"
 #include <iostream>
 #include <stdexcept>
+#include <type_traits>
+#include <typeinfo>
+#include <cmath>
+#include <string>
 
-DynamicArray::DynamicArray(int n){
+template <typename T>
+DynamicArray<T>::DynamicArray(int n){
     if (n <= 0) {
         throw std::invalid_argument("Invalid array size");
     }
     size = n;
-    data = new int[size];
+    data = new T[size];
 
     for(int i=0; i<size; i++){
-        data[i]=0;
+        data[i] = T{};
     }
 }
 
-DynamicArray::~DynamicArray(){  
+template <typename T>
+DynamicArray<T>::~DynamicArray(){  
     delete[] data;
 }
 
-DynamicArray::DynamicArray(const DynamicArray &other){
+template <typename T>
+DynamicArray<T>::DynamicArray(const DynamicArray<T> &other){
     size = other.size;
-    data = new int[size];
+    data = new T[size];
 
     for (int i = 0; i < size; i++) {
         data[i] = other.data[i];
     }
 }
 
-void DynamicArray::print(){
+template <typename T>
+void DynamicArray<T>::print(){
     for(int i=0; i<size; i++){
-        std::cout<< data[i] << ' ';
+        std::cout << data[i] << ' ';
     }
 }
 
-bool DynamicArray::set(int index, int value){
+template <typename T>
+bool DynamicArray<T>::set(int index, T value){
     if (index < 0 || index >= size){
-    throw std::out_of_range("Index out of range");
+        throw std::out_of_range("Index out of range");
     }
 
-    if (value < -100 || value > 100) {
-    throw std::invalid_argument("Value must be from -100 to 100");
+    if constexpr (std::is_integral_v<T>) {
+        if (value < -100 || value > 100) {
+            throw std::invalid_argument("Value must be from -100 to 100");
+        }
     }
 
     data[index] = value;
     return true;
 }
 
-int DynamicArray::get(int index) {
+template <typename T>
+T DynamicArray<T>::get(int index) const {
     if (index < 0 || index >= size) {
         throw std::out_of_range("Index out of range");
     }
     return data[index];
 }
-bool DynamicArray::pushBack(int value) {
-    if (value < -100 || value > 100) {
-        throw std::invalid_argument("Value must be from -100 to 100");
+
+template <typename T>
+bool DynamicArray<T>::pushBack(T value) {
+    if constexpr (std::is_integral_v<T>) {
+        if (value < -100 || value > 100) {
+            throw std::invalid_argument("Value must be from -100 to 100");
+        }
     }
 
-    int* newData = new int[size + 1];
+    T* newData = new T[size + 1];
 
     for (int i = 0; i < size; i++) {
         newData[i] = data[i];
@@ -72,32 +88,71 @@ bool DynamicArray::pushBack(int value) {
     return true;
 }
 
-void DynamicArray::add(const DynamicArray& other) {
+template <typename T>
+void DynamicArray<T>::add(const DynamicArray<T>& other) {
     if (size != other.size) {
         throw std::out_of_range("Arrays have different sizes");
     }
     for (int i = 0; i < size; i++) {
-        int value = 0;
-
-        if (i < other.size) {
-            value = other.data[i];
-        }
-
-        data[i] += value;
+        data[i] += other.data[i];
     }
 }
 
-void DynamicArray::subtract(const DynamicArray& other) {
+template <typename T>
+void DynamicArray<T>::subtract(const DynamicArray<T>& other) {
     if (size != other.size) {
         throw std::out_of_range("Arrays have different sizes");
     }
-    for (int i = 0; i < size; i++) {
-        int value = 0;
 
-        if (i < other.size) {
-            value = other.data[i];
+    if constexpr (std::is_arithmetic_v<T>) {
+        for (int i = 0; i < size; i++) {
+            data[i] -= other.data[i];
         }
-
-        data[i] -= value;
+    }
+    else {
+        throw std::bad_typeid();
     }
 }
+
+template <typename T>
+int DynamicArray<T>::getSize() const {
+    return size;
+}
+
+template <typename T>
+std::ostream& operator<<(std::ostream& out, const DynamicArray<T>& arr) {
+    for (int i = 0; i < arr.getSize(); i++) {
+        out << arr.get(i) << ' ';
+    }
+    return out;
+}
+
+template <typename T>
+double distance(const DynamicArray<T>& a, const DynamicArray<T>& b) {
+    if (a.getSize() != b.getSize()) {
+        throw std::invalid_argument("Arrays have different sizes");
+    }
+
+    if constexpr (std::is_arithmetic_v<T>) {
+        double sum = 0;
+
+        for (int i = 0; i < a.getSize(); i++) {
+            double difference = static_cast<double>(a.get(i)) - static_cast<double>(b.get(i));
+            sum += difference * difference;
+        }
+
+        return std::sqrt(sum);
+    }
+    else {
+        throw std::bad_typeid();
+    }
+}
+
+template class DynamicArray<int>;
+template class DynamicArray<std::string>;
+
+template std::ostream& operator<<(std::ostream& out, const DynamicArray<int>& arr);
+template std::ostream& operator<<(std::ostream& out, const DynamicArray<std::string>& arr);
+
+template double distance(const DynamicArray<int>& a, const DynamicArray<int>& b);
+template double distance(const DynamicArray<std::string>& a, const DynamicArray<std::string>& b);
